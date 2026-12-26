@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=23">
+<link rel="stylesheet" href="assets/styles.css?v=24">
 </head>
 <body class="home-page">
 
@@ -878,6 +878,44 @@
   </div>
 </footer>
 
+<!-- ===== LEAD FORM (opens from every data-wa-link button) ===== -->
+<dialog class="lead-modal" id="lead-modal" aria-label="Tell us about your studio">
+  <div class="lead-card">
+    <div class="lead-top">
+      <span class="lead-count" id="lead-count" aria-live="polite">Question 1 of 5</span>
+      <button class="lead-close" type="button" id="lead-close" aria-label="Close form">×</button>
+    </div>
+    <div class="lead-bar" aria-hidden="true"><span id="lead-bar-fill"></span></div>
+    <form id="lead-form" novalidate>
+      <div class="lead-step" data-label="Name">
+        <label for="lead-name">What's your name?</label>
+        <input id="lead-name" name="name" type="text" placeholder="Your full name" aria-describedby="lead-error" autocomplete="name" autocapitalize="words" maxlength="80">
+      </div>
+      <div class="lead-step" data-label="Company" hidden>
+        <label for="lead-company">What's your studio or company name?</label>
+        <input id="lead-company" name="company" type="text" placeholder="Your studio or company" aria-describedby="lead-error" autocomplete="organization" autocapitalize="words" maxlength="100">
+      </div>
+      <div class="lead-step" data-label="City" hidden>
+        <label for="lead-city">Which city are you based in?</label>
+        <input id="lead-city" name="city" type="text" placeholder="Your city" aria-describedby="lead-error" autocomplete="address-level2" autocapitalize="words" maxlength="80">
+      </div>
+      <div class="lead-step" data-label="Instagram" hidden>
+        <label for="lead-instagram">What's your Instagram ID?</label>
+        <input id="lead-instagram" name="instagram" type="text" placeholder="@yourstudio" aria-describedby="lead-error" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="150">
+      </div>
+      <div class="lead-step" data-label="Monthly marketing budget" hidden>
+        <label for="lead-budget">What's your monthly marketing budget?</label>
+        <input id="lead-budget" name="budget" type="text" placeholder="Amount in ₹ per month" aria-describedby="lead-error" autocomplete="off" maxlength="80">
+      </div>
+      <p class="lead-error" id="lead-error" role="alert"></p>
+      <div class="lead-actions">
+        <button class="lead-back" type="button" id="lead-back" hidden>← Back</button>
+        <button class="btn" type="submit"><span id="lead-next">Next →</span><span class="lead-send" id="lead-send" hidden><svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.04.9 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.13.07.72-.17 1.4z"/></svg>Message on WhatsApp</span></button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
 <script>
   // Subtle count-up animation for the hero proof metric (₹0 -> ₹1cr+)
   const trustCounter = document.getElementById('trust-counter');
@@ -917,6 +955,89 @@
   document.querySelectorAll('[data-drawer-link]').forEach(a => a.addEventListener('click', () => setDrawer(false)));
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && mobDrawer && mobDrawer.classList.contains('is-open')) setDrawer(false);
+  });
+
+  // Lead form: one question at a time, then WhatsApp opens with the answers filled in
+  const leadModal = document.getElementById('lead-modal');
+  const leadForm = document.getElementById('lead-form');
+  const leadError = document.getElementById('lead-error');
+  const leadBack = document.getElementById('lead-back');
+  const leadSteps = Array.from(leadForm.querySelectorAll('.lead-step'));
+  let leadIndex = 0;
+  let leadLink = '';
+
+  const leadInput = step => step.querySelector('input');
+  const setLeadError = msg => {
+    leadError.textContent = msg;
+    leadInput(leadSteps[leadIndex]).setAttribute('aria-invalid', msg ? 'true' : 'false');
+  };
+  const showLeadStep = i => {
+    leadIndex = i;
+    const isLast = i === leadSteps.length - 1;
+    leadSteps.forEach((step, n) => { step.hidden = n !== i; });
+    document.getElementById('lead-count').textContent = `Question ${i + 1} of ${leadSteps.length}`;
+    document.getElementById('lead-bar-fill').style.width = `${((i + 1) / leadSteps.length) * 100}%`;
+    leadBack.hidden = i === 0;
+    document.getElementById('lead-next').hidden = isLast;
+    document.getElementById('lead-send').hidden = !isLast;
+    setLeadError('');
+    leadInput(leadSteps[i]).focus();
+  };
+  // Accepts "studio", "@studio" or a pasted profile link; returns "@studio", or "" if it isn't a valid ID
+  const cleanInstagram = value => {
+    const id = value.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@\s*/, '').replace(/[/?#].*$/, '');
+    return /^[a-z0-9._]{1,30}$/i.test(id) ? `@${id}` : '';
+  };
+
+  // Without <dialog> support the buttons stay plain WhatsApp links
+  if (leadModal.showModal) {
+    document.querySelectorAll('[data-wa-link]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        leadLink = link.href;
+        setDrawer(false);
+        document.body.style.overflow = 'hidden';
+        leadModal.showModal();
+        showLeadStep(leadIndex);
+      });
+    });
+  }
+  leadModal.addEventListener('close', () => { document.body.style.overflow = ''; });
+  leadModal.addEventListener('mousedown', e => { if (e.target === leadModal) leadModal.close(); });
+  document.getElementById('lead-close').addEventListener('click', () => leadModal.close());
+  leadBack.addEventListener('click', () => showLeadStep(leadIndex - 1));
+  leadForm.addEventListener('input', () => setLeadError(''));
+
+  leadForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const input = leadInput(leadSteps[leadIndex]);
+    input.value = input.value.trim();
+    if (!input.value) {
+      setLeadError('Please fill this in to continue.');
+      input.focus();
+      return;
+    }
+    if (input.name === 'instagram') {
+      const id = cleanInstagram(input.value);
+      if (!id) {
+        setLeadError('Please enter a valid Instagram ID, like @yourstudio.');
+        input.focus();
+        return;
+      }
+      input.value = id;
+    }
+    if (leadIndex < leadSteps.length - 1) {
+      showLeadStep(leadIndex + 1);
+      return;
+    }
+    // Keep the number and opening line from the button's own link, and add the answers below
+    const url = new URL(leadLink);
+    const answers = leadSteps.map(step => `${step.dataset.label}: ${leadInput(step).value}`).join('\n');
+    const waUrl = `${url.origin}${url.pathname}?text=${encodeURIComponent(`${url.searchParams.get('text')}\n\n${answers}`)}`;
+    const tab = window.open(waUrl, '_blank');
+    if (tab) tab.opener = null;
+    else window.location.href = waUrl; // pop-up blocked, e.g. in Instagram's in-app browser
+    leadModal.close();
   });
 
   // Clean smooth scroll without polluting the URL bar with #hashes
