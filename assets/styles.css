@@ -2392,48 +2392,63 @@ footer .fine { margin-top: 20px; font-size: .74rem; opacity: .75; }
 .progress { display: flex; justify-content: center; gap: 8px; margin-top: 18px; font-size: .8rem; color: #a6a6b0; }
 .progress b { color: var(--accent); }
 
-/* ---------- Lead form pop-up ---------- */
+/* ---------- Lead form pop-up (same type, borders and radii as the homepage cards and case study modal) ---------- */
 .lead-modal {
   width: calc(100% - 32px);
-  max-width: 480px;
+  max-width: 520px;
   margin: auto;
-  border: 0;
-  border-radius: 20px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-card);
   background: #ffffff;
   color: #1d1d1f;
+  font-family: var(--apple-font);
   box-shadow: 0 32px 80px -24px rgba(0, 0, 0, .35);
 }
 .lead-modal::backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .lead-modal [hidden] { display: none; }
-.lead-card { padding: 28px 32px 32px; }
+.lead-card { padding: 32px 36px 36px; }
 .lead-top { display: flex; align-items: center; justify-content: space-between; }
-.lead-count { font-size: 13px; font-weight: 500; color: #6e6e73; }
-.lead-close { width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 50%; background: #f5f5f7; color: #1d1d1f; font-size: 20px; line-height: 1; cursor: pointer; }
-.lead-close:hover { background: #e8e8ed; }
-.lead-bar { height: 4px; margin: 14px 0 30px; border-radius: 4px; background: #e8e8ed; overflow: hidden; }
-.lead-bar span { display: block; width: 0; height: 100%; border-radius: 4px; background: #25D366; transition: width .25s ease; }
-.lead-step > label, .lead-step legend { display: block; margin-bottom: 18px; font: 700 1.5rem/1.25 var(--head); letter-spacing: -0.02em; }
-.lead-step > input { width: 100%; padding: 15px 16px; border: 1.5px solid #d2d2d7; border-radius: 12px; background: #ffffff; color: inherit; font: 400 17px/1.4 var(--body); }
-.lead-step input::placeholder { color: #75757a; }
-.lead-step > input:focus { outline: none; border-color: #128c4a; box-shadow: 0 0 0 3px rgba(37, 211, 102, .25); }
-.lead-step input[aria-invalid="true"] { border-color: #c9252d; }
+.lead-count { font: 600 11px/1 var(--apple-font); letter-spacing: .12em; text-transform: uppercase; color: var(--apple-gold-ink); }
+.lead-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d2d2d7;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1d1d1f;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.lead-close:hover { background: #1d1d1f; color: #ffffff; border-color: #1d1d1f; }
+.lead-bar { height: 2px; margin: 20px 0 32px; background: #e5e5e5; }
+.lead-bar span { display: block; width: 0; height: 100%; background: var(--apple-gold); transition: width .28s cubic-bezier(.22, 1, .36, 1); }
+.lead-step > label, .lead-step legend { display: block; margin-bottom: 22px; font: 600 28px/1.14 var(--apple-font); letter-spacing: -0.02em; }
+.lead-step > input { width: 100%; padding: 15px 16px; border: 1px solid #d2d2d7; border-radius: var(--r-inner); background: #ffffff; color: inherit; font: 400 17px/1.4 var(--apple-font); letter-spacing: -0.01em; transition: border-color .22s ease; }
+.lead-step > input::placeholder { color: #6e6e73; }
+.lead-step > input:focus { outline: none; border-color: #1d1d1f; box-shadow: 0 0 0 1px #1d1d1f; }
+.lead-step > input[aria-invalid="true"] { border-color: #c9252d; box-shadow: none; }
 .lead-step fieldset { border: 0; min-width: 0; }
-.lead-step fieldset label { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border: 1.5px solid #d2d2d7; border-radius: 12px; font: 500 17px/1.4 var(--body); cursor: pointer; }
+.lead-step fieldset label { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border: 1px solid #d2d2d7; border-radius: var(--r-inner); font: 500 17px/1.4 var(--apple-font); letter-spacing: -0.01em; cursor: pointer; transition: border-color .22s ease, background .2s ease; }
 .lead-step fieldset label + label { margin-top: 10px; }
-.lead-step fieldset label:hover { border-color: #128c4a; }
-.lead-step fieldset label:has(:checked) { border-color: #128c4a; background: #eefbf3; }
-.lead-step fieldset label:has(:focus-visible) { box-shadow: 0 0 0 3px rgba(37, 211, 102, .25); }
-.lead-step fieldset input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #128c4a; }
-.lead-error { min-height: 22px; margin: 8px 0 12px; font-size: 14px; line-height: 22px; color: #c9252d; }
+.lead-step fieldset label:hover { border-color: #86868b; }
+.lead-step fieldset label:has(:checked) { border-color: #1d1d1f; background: #f5f5f7; box-shadow: 0 0 0 1px #1d1d1f; }
+.lead-step fieldset label:has(:focus-visible) { outline: 1.5px solid #1d1d1f; outline-offset: 3px; }
+.lead-step fieldset input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #1d1d1f; outline: none; }
+.lead-error { min-height: 20px; margin: 8px 0 12px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: #c9252d; }
 .lead-actions { display: flex; align-items: center; gap: 12px; }
-.lead-actions .btn { flex: 1; margin: 0; }
+.lead-actions .btn { flex: 1; }
 .lead-send { display: inline-flex; align-items: center; gap: 9px; }
-.lead-back { padding: 14px 10px; border: 0; background: transparent; color: #424245; font: 500 15px var(--body); white-space: nowrap; cursor: pointer; }
-.lead-back:hover { color: #000000; }
+.lead-back { padding: 14px 10px; border: 0; background: transparent; color: #6e6e73; font: 500 15px/1.2 var(--apple-font); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: color .18s ease; }
+.lead-back:hover { color: #1d1d1f; }
 @media (max-width: 600px) {
   .lead-modal { margin-top: 24px; } /* sits high so the phone keyboard doesn't cover it */
-  .lead-card { padding: 20px 20px 24px; }
-  .lead-bar { margin-bottom: 24px; }
+  .lead-card { padding: 22px 20px 20px; }
+  .lead-bar { margin: 16px 0 26px; }
+  .lead-step > label, .lead-step legend { font-size: 24px; }
   .lead-actions { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
   .lead-actions .btn { flex: none; }
 }
