@@ -2412,11 +2412,18 @@ footer .fine { margin-top: 20px; font-size: .74rem; opacity: .75; }
 .lead-close:hover { background: #e8e8ed; }
 .lead-bar { height: 4px; margin: 14px 0 30px; border-radius: 4px; background: #e8e8ed; overflow: hidden; }
 .lead-bar span { display: block; width: 0; height: 100%; border-radius: 4px; background: #25D366; transition: width .25s ease; }
-.lead-step label { display: block; margin-bottom: 18px; font: 700 1.5rem/1.25 var(--head); letter-spacing: -0.02em; }
-.lead-step input { width: 100%; padding: 15px 16px; border: 1.5px solid #d2d2d7; border-radius: 12px; background: #ffffff; color: inherit; font: 400 17px/1.4 var(--body); }
+.lead-step > label, .lead-step legend { display: block; margin-bottom: 18px; font: 700 1.5rem/1.25 var(--head); letter-spacing: -0.02em; }
+.lead-step > input { width: 100%; padding: 15px 16px; border: 1.5px solid #d2d2d7; border-radius: 12px; background: #ffffff; color: inherit; font: 400 17px/1.4 var(--body); }
 .lead-step input::placeholder { color: #75757a; }
-.lead-step input:focus { outline: none; border-color: #128c4a; box-shadow: 0 0 0 3px rgba(37, 211, 102, .25); }
+.lead-step > input:focus { outline: none; border-color: #128c4a; box-shadow: 0 0 0 3px rgba(37, 211, 102, .25); }
 .lead-step input[aria-invalid="true"] { border-color: #c9252d; }
+.lead-step fieldset { border: 0; min-width: 0; }
+.lead-step fieldset label { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border: 1.5px solid #d2d2d7; border-radius: 12px; font: 500 17px/1.4 var(--body); cursor: pointer; }
+.lead-step fieldset label + label { margin-top: 10px; }
+.lead-step fieldset label:hover { border-color: #128c4a; }
+.lead-step fieldset label:has(:checked) { border-color: #128c4a; background: #eefbf3; }
+.lead-step fieldset label:has(:focus-visible) { box-shadow: 0 0 0 3px rgba(37, 211, 102, .25); }
+.lead-step fieldset input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #128c4a; }
 .lead-error { min-height: 22px; margin: 8px 0 12px; font-size: 14px; line-height: 22px; color: #c9252d; }
 .lead-actions { display: flex; align-items: center; gap: 12px; }
 .lead-actions .btn { flex: 1; margin: 0; }

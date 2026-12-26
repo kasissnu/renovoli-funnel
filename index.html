@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=24">
+<link rel="stylesheet" href="assets/styles.css?v=25">
 </head>
 <body class="home-page">
 
@@ -904,8 +904,12 @@
         <input id="lead-instagram" name="instagram" type="text" placeholder="@yourstudio" aria-describedby="lead-error" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="150">
       </div>
       <div class="lead-step" data-label="Monthly marketing budget" hidden>
-        <label for="lead-budget">What's your monthly marketing budget?</label>
-        <input id="lead-budget" name="budget" type="text" placeholder="Amount in ₹ per month" aria-describedby="lead-error" autocomplete="off" maxlength="80">
+        <fieldset aria-describedby="lead-error">
+          <legend>How much can you spend on marketing per month?</legend>
+          <label><input type="radio" name="budget" value="₹25k–45k"><span>₹25k–45k</span></label>
+          <label><input type="radio" name="budget" value="₹45k–70k"><span>₹45k–70k</span></label>
+          <label><input type="radio" name="budget" value="₹70k+"><span>₹70k+</span></label>
+        </fieldset>
       </div>
       <p class="lead-error" id="lead-error" role="alert"></p>
       <div class="lead-actions">
@@ -966,10 +970,15 @@
   let leadIndex = 0;
   let leadLink = '';
 
-  const leadInput = step => step.querySelector('input');
+  // The step's text box, or its selected option (the first one if nothing is selected yet)
+  const leadInput = step => step.querySelector('input:checked') || step.querySelector('input');
+  const leadAnswer = step => {
+    const input = leadInput(step);
+    return input.type === 'radio' && !input.checked ? '' : input.value.trim();
+  };
   const setLeadError = msg => {
     leadError.textContent = msg;
-    leadInput(leadSteps[leadIndex]).setAttribute('aria-invalid', msg ? 'true' : 'false');
+    leadSteps[leadIndex].querySelectorAll('input').forEach(el => el.setAttribute('aria-invalid', msg ? 'true' : 'false'));
   };
   const showLeadStep = i => {
     leadIndex = i;
@@ -1011,14 +1020,13 @@
   leadForm.addEventListener('submit', e => {
     e.preventDefault();
     const input = leadInput(leadSteps[leadIndex]);
-    input.value = input.value.trim();
-    if (!input.value) {
-      setLeadError('Please fill this in to continue.');
+    if (!leadAnswer(leadSteps[leadIndex])) {
+      setLeadError(input.type === 'radio' ? 'Please choose an option to continue.' : 'Please fill this in to continue.');
       input.focus();
       return;
     }
     if (input.name === 'instagram') {
-      const id = cleanInstagram(input.value);
+      const id = cleanInstagram(input.value.trim());
       if (!id) {
         setLeadError('Please enter a valid Instagram ID, like @yourstudio.');
         input.focus();
@@ -1032,7 +1040,7 @@
     }
     // Keep the number and opening line from the button's own link, and add the answers below
     const url = new URL(leadLink);
-    const answers = leadSteps.map(step => `${step.dataset.label}: ${leadInput(step).value}`).join('\n');
+    const answers = leadSteps.map(step => `${step.dataset.label}: ${leadAnswer(step)}`).join('\n');
     const waUrl = `${url.origin}${url.pathname}?text=${encodeURIComponent(`${url.searchParams.get('text')}\n\n${answers}`)}`;
     const tab = window.open(waUrl, '_blank');
     if (tab) tab.opener = null;

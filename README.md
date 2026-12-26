@@ -11,7 +11,7 @@ It is a plain static site, with no build step, hosted on Vercel (`vercel.json` t
 
 ## Booking buttons
 
-Every Apply, Book and Contact button on the landing page opens a short pop-up form. It asks one question at a time (name, company, city, Instagram ID, monthly marketing budget), and the next question only appears once the current one is answered. The last button opens WhatsApp to **+91 96115 43012** with this message and the answers filled in below it:
+Every Apply, Book and Contact button on the landing page opens a short pop-up form. It asks one question at a time (name, company, city, Instagram ID, monthly marketing budget as ₹25k–45k, ₹45k–70k or ₹70k+), and the next question only appears once the current one is answered. The last button opens WhatsApp to **+91 96115 43012** with this message and the answers filled in below it:
 
 > Hi, I would like to book the strategy session. What slots are available?
 
