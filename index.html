@@ -882,7 +882,7 @@
 <dialog class="lead-modal" id="lead-modal" aria-label="Tell us about your studio">
   <div class="lead-card">
     <div class="lead-top">
-      <span class="lead-count" id="lead-count" aria-live="polite">Question 1 of 5</span>
+      <span class="lead-count" id="lead-count" aria-live="polite">Question 1 of 6</span>
       <button class="lead-close" type="button" id="lead-close" aria-label="Close form">×</button>
     </div>
     <div class="lead-bar" aria-hidden="true"><span id="lead-bar-fill"></span></div>
@@ -890,6 +890,10 @@
       <div class="lead-step" data-label="Name">
         <label for="lead-name">What's your name?</label>
         <input id="lead-name" name="name" type="text" placeholder="Your full name" aria-describedby="lead-error" autocomplete="name" autocapitalize="words" maxlength="80">
+      </div>
+      <div class="lead-step" data-label="Phone" hidden>
+        <label for="lead-phone">What's your WhatsApp number?</label>
+        <input id="lead-phone" name="phone" type="tel" placeholder="10-digit mobile number" aria-describedby="lead-error" autocomplete="tel" maxlength="20">
       </div>
       <div class="lead-step" data-label="Company" hidden>
         <label for="lead-company">What's your studio or company name?</label>
@@ -962,6 +966,8 @@
   });
 
   // Lead form: one question at a time, then WhatsApp opens with the answers filled in
+  // Web app URL from google-apps-script/lead-to-sheet.gs. Leads are only saved to the sheet while this is set.
+  const LEAD_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyWb5mNTU1cEyndWRCdGHpDgbDPg7PP7Vxmp4aB5VK3sQplFl51D6Cyv1rx5mppxsHSvA/exec';
   const leadModal = document.getElementById('lead-modal');
   const leadForm = document.getElementById('lead-form');
   const leadError = document.getElementById('lead-error');
@@ -996,6 +1002,21 @@
   const cleanInstagram = value => {
     const id = value.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@\s*/, '').replace(/[/?#].*$/, '');
     return /^[a-z0-9._]{1,30}$/i.test(id) ? `@${id}` : '';
+  };
+
+  // Accepts an Indian mobile number (with or without +91 or 0) or a +country-code number; returns "" if neither
+  const cleanPhone = value => {
+    if (!/^\+?[\d\s().-]+$/.test(value)) return '';
+    const digits = value.replace(/\D/g, '');
+    const indian = digits.match(/^(?:91|0)?([6-9]\d{9})$/);
+    if (indian && (!value.startsWith('+') || digits.startsWith('91'))) return indian[1];
+    return value.startsWith('+') && /^\d{8,15}$/.test(digits) ? `+${digits}` : '';
+  };
+  // Sends the answers to the Google Sheet without holding up WhatsApp
+  const saveLead = () => {
+    if (!LEAD_SHEET_URL) return;
+    const body = new URLSearchParams(new FormData(leadForm));
+    fetch(LEAD_SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body }).catch(() => {});
   };
 
   // Without <dialog> support the buttons stay plain WhatsApp links
@@ -1034,6 +1055,15 @@
       }
       input.value = id;
     }
+    if (input.name === 'phone') {
+      const phone = cleanPhone(input.value.trim());
+      if (!phone) {
+        setLeadError('Please enter a valid mobile number.');
+        input.focus();
+        return;
+      }
+      input.value = phone;
+    }
     if (leadIndex < leadSteps.length - 1) {
       showLeadStep(leadIndex + 1);
       return;
@@ -1042,6 +1072,7 @@
     const url = new URL(leadLink);
     const answers = leadSteps.map(step => `${step.dataset.label}: ${leadAnswer(step)}`).join('\n');
     const waUrl = `${url.origin}${url.pathname}?text=${encodeURIComponent(`${url.searchParams.get('text')}\n\n${answers}`)}`;
+    saveLead();
     const tab = window.open(waUrl, '_blank');
     if (tab) tab.opener = null;
     else window.location.href = waUrl; // pop-up blocked, e.g. in Instagram's in-app browser
